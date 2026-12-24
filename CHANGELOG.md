@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- `scripts/package-dmg.sh` builds a compressed, read-only DMG with a signed app and an Applications shortcut. It targets both Apple Silicon and Intel when supported and labels single-architecture builds explicitly.
+- The packaging script signs the image, writes `SHA256SUMS.txt`, then mounts the image to verify its contents and the app signature. The CI template and contributor checks cover these steps.
+
+### Changed
+- Builds in custom installation directories leave the running app alone. The compiler now uses the minimum macOS version from `Info.plist`.
+
 ## [v1.0.0] - 2026-12-24
 
 ### Added

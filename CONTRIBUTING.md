@@ -29,18 +29,27 @@
 
 1. **Swift 编译零警告检查**：
    ```bash
+   mkdir -p .build
    swiftc -Osize -parse-as-library -warnings-as-errors \
      -framework SwiftUI -framework AppKit \
-     src/SFTPMounter.swift -o /tmp/sftpmounter-check
-   rm -f /tmp/sftpmounter-check
+     src/SFTPMounter.swift -o .build/sftpmounter-ci-check
    ```
 2. **完整构建与代码签名校验**：
    ```bash
-   INSTALL_DIR="/tmp/sftp-mounter-ci" ./scripts/build.sh
-   rm -rf "/tmp/sftp-mounter-ci"
+   INSTALL_DIR="$PWD/.build/apps" ./scripts/build.sh
+   test -f ".build/apps/SFTP Mounter.app/Contents/MacOS/SFTPMounter"
+   test -f ".build/apps/SFTP Mounter.app/Contents/Resources/AppIcon.icns"
+   codesign --verify --deep --strict ".build/apps/SFTP Mounter.app"
    ```
-3. **敏感信息与硬编码路径检查**：
-   - 严禁在源码、脚本或文档中硬编码密码、Token、个人本机绝对路径（如 `/Users/<name>`）或私有内网敏感主机信息。
+3. **打包与校验 DMG**
+   ```bash
+   bash -n scripts/package-dmg.sh
+   ./scripts/package-dmg.sh
+   (cd .build/dist && shasum -a 256 -c SHA256SUMS.txt)
+   ```
+   确认脚本退出码为 0 且打印 `DMG_OK`。脚本会只读挂载镜像，检查应用、指向 `/Applications` 的软链接和应用签名，再卸载镜像。若环境不允许挂载，即使已有产物和校验文件，也需在允许挂载的 Mac 上重新验证。
+4. **敏感信息与硬编码路径检查**
+   - 严禁在源码、脚本或文档中硬编码密码、Token、个人本机绝对路径或私有内网 IP。按 `docs/ci.yml` 中的规则扫描 `src/`、`scripts/` 和 `resources/`。
 
 ## 4. Pull Request 提交流程
 

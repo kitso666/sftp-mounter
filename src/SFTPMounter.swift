@@ -2425,7 +2425,7 @@ struct ContentView: View {
                             Text("局域网 IP / 主机（支持粘贴 user@ip:port）")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                            TextField("例如 192.168.1.100", text: $vm.formHost)
+                            TextField("例如 sftp.example.com", text: $vm.formHost)
                                 .textFieldStyle(.roundedBorder)
                         }
                         VStack(alignment: .leading, spacing: 4) {
