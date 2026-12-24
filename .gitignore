@@ -1,0 +1,9 @@
+.DS_Store
+._*
+.build/
+*.app/
+*.iconset/
+*.icns
+*.log
+.vscode/
+.idea/

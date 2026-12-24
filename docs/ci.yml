@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for hardcoded local paths or secrets
+        run: |
+          if grep -rnE "/Users/[A-Za-z0-9._-]+|192\.168\.31\." src/ scripts/ resources/; then
+            echo "Error: found hardcoded personal path or private LAN IP in source/scripts."
+            exit 1
+          fi
+
+      - name: Strict Swift compile check (warnings as errors)
+        run: |
+          swiftc -Osize -parse-as-library -warnings-as-errors \
+            -framework SwiftUI -framework AppKit \
+            src/SFTPMounter.swift \
+            -o /tmp/sftpmounter-ci-check
+          rm -f /tmp/sftpmounter-ci-check
+
+      - name: Build macOS app bundle and verify code signature
+        run: |
+          INSTALL_DIR="$RUNNER_TEMP/apps" ./scripts/build.sh
+          test -f "$RUNNER_TEMP/apps/SFTP Mounter.app/Contents/MacOS/SFTPMounter"
+          test -f "$RUNNER_TEMP/apps/SFTP Mounter.app/Contents/Resources/AppIcon.icns"
+          codesign --verify --deep --strict "$RUNNER_TEMP/apps/SFTP Mounter.app"
